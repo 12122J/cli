@@ -283,11 +283,9 @@ t.test('rm', t => {
 t.test('forbidden keys', t => {
   t.teardown(() => {
     delete Object.prototype.optional
-    delete Object.prototype.constructor
-    delete Object.prototype.prototype
   })
 
-  const { add } = require('../lib/add-rm-pkg-deps.js')
+  const { add } = addRm
   const npa = require('npm-package-arg')
 
   for (const name of ['__proto__', 'constructor', 'prototype']) {
