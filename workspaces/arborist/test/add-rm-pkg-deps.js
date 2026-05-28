@@ -279,3 +279,29 @@ t.test('rm', t => {
 
   t.end()
 })
+
+t.test('forbidden keys', t => {
+  t.teardown(() => {
+    delete Object.prototype.optional
+    delete Object.prototype.constructor
+    delete Object.prototype.prototype
+  })
+
+  const { add } = require('../lib/add-rm-pkg-deps.js')
+  const npa = require('npm-package-arg')
+
+  for (const name of ['__proto__', 'constructor', 'prototype']) {
+    const spec = npa('foo@1')
+    spec.name = name
+
+    t.throws(
+      () => add({ pkg: {}, add: [spec], saveBundle: false, saveType: 'peerOptional' }),
+      { code: 'EFORBIDDENNAME' },
+      `should throw EFORBIDDENNAME for forbidden name "${name}"`
+    )
+  }
+
+  t.notOk(({}).optional, 'Object.prototype must not be polluted by peerOptional path')
+
+  t.end()
+})

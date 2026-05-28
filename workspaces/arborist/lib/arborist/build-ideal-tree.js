@@ -538,6 +538,12 @@ module.exports = cls => class IdealTreeBuilder extends cls {
           // translate tag to a version
           spec = npa(`${mani.name}@${mani.version}`)
         }
+        if (['__proto__', 'constructor', 'prototype'].includes(mani.name)) {
+          throw Object.assign(
+            new Error(`Forbidden package name: "${mani.name}"`),
+            { code: 'EFORBIDDENNAME' }
+          )
+        }
         spec.name = mani.name
       }
 

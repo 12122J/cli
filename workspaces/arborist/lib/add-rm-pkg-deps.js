@@ -3,8 +3,13 @@
 const { log } = require('proc-log')
 const localeCompare = require('@isaacs/string-locale-compare')('en')
 
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
 const add = ({ pkg, add, saveBundle, saveType }) => {
   for (const { name, rawSpec } of add) {
+    if (FORBIDDEN_KEYS.has(String(name))) {
+      throw Object.assign(new Error(`Forbidden package name: "${name}"`), { code: 'EFORBIDDENNAME' })
+    }
     let addSaveType = saveType
     // if the user does not give us a type, we infer which type(s)
     // to keep based on the same order of priority we do when
